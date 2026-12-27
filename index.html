@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 India Long-Weekend &amp; Trip Planner</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-alt: #f3ede2;
+      --text: #1b2422;
+      --muted: #5e6b66;
+      --border: #e3dbce;
+      --teal: #0f4c4c;
+      --teal-dark: #093333;
+      --teal-soft: #e4f1ef;
+      --terracotta: #d95d39;
+      --terracotta-soft: #fcebe6;
+      --saffron: #d9910d;
+      --saffron-soft: #fdf3dc;
+      --indigo: #3f51b5;
+      --indigo-soft: #eaedfb;
+      --green: #1e7e50;
+      --green-soft: #e5f5ec;
+      --weekend-bg: #f0ece4;
+      --shadow: 0 4px 20px rgba(15, 76, 76, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--teal) 0%, #173b3a 60%, #244a42 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: 0 12px 32px rgba(15, 76, 76, 0.16);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,168,56,0.22) 0%, rgba(232,168,56,0) 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+      font-weight: 700;
+    }
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,0.85);
+      max-width: 680px;
+      font-size: 0.96rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .kpi-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px;
+      padding: 12px 15px;
+      backdrop-filter: blur(6px);
+    }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      margin-top: 3px;
+    }
+    .budget-input {
+      width: 62px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 1px 6px;
+      text-align: center;
+    }
+    .budget-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .budget-bar-fill {
+      height: 100%;
+      background: #f5b942;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .budget-bar-fill.over {
+      background: #ff6b6b;
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+    select, button, input[type="text"], input[type="number"], textarea {
+      font-family: inherit;
+    }
+    .select-input {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-accent {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #fff;
+    }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-gold {
+      background: #f5b942;
+      border-color: #e2a428;
+      color: #1b2422;
+    }
+    .btn-gold:hover { background: #eab036; }
+    .btn-soft {
+      background: var(--teal-soft);
+      border-color: transparent;
+      color: var(--teal);
+    }
+    .btn-soft:hover { background: #d3e8e5; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Holiday Drawer */
+    .holiday-drawer {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .holiday-drawer.open { display: block; }
+    .holiday-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .holiday-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .holiday-chip.active {
+      background: var(--teal-soft);
+      border-color: #9ac5bf;
+    }
+    .holiday-chip input { accent-color: var(--teal); cursor: pointer; }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tag-gazetted { background: var(--saffron-soft); color: #8c5c00; }
+    .tag-regional { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-moon { background: #f3e8ff; color: #6b21a8; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15,76,76,0.18);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    /* Opportunity Cards */
+    .opp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .opp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .opp-card:hover { transform: translateY(-2px); }
+    .opp-card.applied {
+      border: 2px solid var(--green);
+      background: linear-gradient(to bottom, #f7fcf9, #ffffff);
+    }
+    .opp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .opp-dates {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--terracotta);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .opp-title {
+      margin: 2px 0 4px;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    .opp-roi {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .roi-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .roi-badge.zero {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .roi-badge.mega {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .opp-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .leave-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 12px;
+    }
+    .leave-pill {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--terracotta-soft);
+      color: #9e3819;
+      font-weight: 600;
+    }
+    .hol-pill {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--saffron-soft);
+      color: #825400;
+      font-weight: 600;
+    }
+    .dest-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .dest-box strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+    .dest-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .dest-tag {
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+    .opp-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Calendar */
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .month-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--teal);
+    }
+    .month-stats {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .weekdays, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+    .weekdays div {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+      user-select: none;
+    }
+    .day-cell.empty { cursor: default; pointer-events: none; }
+    .day-cell:not(.empty):hover {
+      border-color: var(--teal);
+      transform: scale(1.06);
+      z-index: 2;
+    }
+    .day-cell.weekend { background: var(--weekend-bg); color: #525c58; }
+    .day-cell.holiday-gazetted { background: #fde4a6; color: #6e4500; font-weight: 800; }
+    .day-cell.holiday-regional { background: #dfe5fc; color: #2b3a8f; font-weight: 800; }
+    .day-cell.leave-day {
+      background: var(--terracotta);
+      color: #fff;
+      font-weight: 800;
+    }
+    .day-cell.in-trip {
+      box-shadow: inset 0 -3px 0 var(--green);
+    }
+    .day-cell.leave-day.in-trip {
+      box-shadow: inset 0 -3px 0 #ffe082;
+    }
+    .day-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      position: absolute;
+      bottom: 3px;
+      opacity: 0.7;
+    }
+    .month-holidays-list {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      min-height: 22px;
+    }
+    .month-holidays-list div { margin-bottom: 2px; }
+
+    /* Itinerary Tab */
+    .itinerary-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .trip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .trip-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 255px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .trip-row { grid-template-columns: 1fr; }
+      .opp-grid { grid-template-columns: 1fr; }
+    }
+    .trip-dates-col h3 {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+      color: var(--teal);
+    }
+    .trip-form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 760px) {
+      .trip-form-grid { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sug-chip {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+    .sug-chip:hover { background: var(--teal-soft); border-color: var(--teal); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      background: #1b2422;
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      display: none;
+      max-width: 260px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--teal-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; }
+      .controls-panel, .tabs, .filter-bar, .no-print { display: none !important; }
+      .tab-panel { display: block !important; margin-bottom: 24px; }
+      .hero { background: var(--teal) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .day-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge" id="heroCityBadge">Bangalore (Karnataka) · 2027 Travel Optimizer</div>
+          <h1>2027 Long-Weekend &amp; Trip Planner</h1>
+          <p id="heroSubtitle">Tailored for departures from Bangalore with Karnataka &amp; National holidays. Turn bridge leaves into 4-day, 5-day, and 9-day India trips and export directly to your calendar.</p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="exportICS()">Export .ics Calendar</button>
+          <button class="btn btn-soft" onclick="copyMarkdownPlan()">Copy Summary</button>
+          <button class="btn btn-soft" onclick="exportPlanJSON()">Export JSON</button>
+          <button class="btn btn-soft" onclick="window.print()">Print / PDF</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Exact Annual Leave Balance</div>
+          <div class="kpi-value">
+            <input id="leaveBudgetInput" class="budget-input" type="number" min="0" max="60" value="18" />
+            <span style="font-size:0.9rem; font-weight:500;">days</span>
+            <button class="btn btn-gold btn-sm no-print" style="margin-left:auto;" onclick="autoOptimizeForBalance()" title="Automatically pick the highest-ROI trips within your exact leave balance">Auto-Fit</button>
+          </div>
+          <div class="budget-bar"><div id="budgetBarFill" class="budget-bar-fill" style="width:0%"></div></div>
+          <div id="budgetRemainingText" class="kpi-sub">18 days remaining</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Planned Leaves Used</div>
+          <div class="kpi-value" id="kpiLeavesUsed">0</div>
+          <div class="kpi-sub" id="kpiLeavesSub">Click dates or apply bridges</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Trip Days (3+ Day Breaks)</div>
+          <div class="kpi-value" id="kpiTripDays">0</div>
+          <div class="kpi-sub" id="kpiTripCount">0 trips planned</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Leave Multiplier</div>
+          <div class="kpi-value" id="kpiMultiplier">—</div>
+          <div class="kpi-sub">Travel days per leave taken</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTROLS -->
+    <section class="controls-panel no-print">
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="control-label">Origin City:</span>
+          <select id="cityProfile" class="select-input">
+            <option value="bangalore">Bangalore (Karnataka)</option>
+            <option value="mumbai">Mumbai / Pune (Maharashtra)</option>
+            <option value="delhi">Delhi NCR</option>
+            <option value="hyderabad">Hyderabad (Telangana)</option>
+            <option value="chennai">Chennai (Tamil Nadu)</option>
+            <option value="kolkata">Kolkata (West Bengal)</option>
+            <option value="all_india">All India (Central Gazetted)</option>
+          </select>
+
+          <span class="control-label" style="margin-left:6px;">Weekends:</span>
+          <select id="weekendMode" class="select-input">
+            <option value="sat_sun">Sat &amp; Sun Off (5-day week)</option>
+            <option value="bank_sat">2nd &amp; 4th Sat + Sun Off (Bank/PSU)</option>
+            <option value="sun_only">Sundays Only Off (6-day week)</option>
+          </select>
+
+          <span class="control-label" style="margin-left:6px;">Holi:</span>
+          <select id="holiMode" class="select-input">
+            <option value="2027-03-23">Tue, Mar 23 (Central Govt)</option>
+            <option value="2027-03-22">Mon, Mar 22 (Panchang/States)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Presets:</span>
+          <button class="btn btn-primary btn-sm" onclick="autoOptimizeForBalance()">Best Fit for Balance</button>
+          <button class="btn btn-accent btn-sm" onclick="applyPreset('max')">Max Travel (~14 Leaves)</button>
+          <button class="btn btn-sm" onclick="applyPreset('zero')">0-Leave Only</button>
+          <button class="btn btn-sm" onclick="toggleHolidayDrawer()">Holidays (<span id="activeHolidayCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="holidayDrawer" class="holiday-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:13px; color:var(--muted);">
+            Holidays auto-adjust when you change your Origin City, or you can toggle individual company/state holidays below.
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="applyCityHolidays(state.city)">Reset to City Defaults</button>
+            <button class="btn btn-sm" onclick="setHolidayGroup('gazetted')">Gazetted Only</button>
+            <button class="btn btn-sm" onclick="setHolidayGroup('all')">Select All</button>
+          </div>
+        </div>
+        <div id="holidayToggleGrid" class="holiday-toggle-grid"></div>
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <nav class="tabs no-print">
+      <button class="tab-btn active" data-tab="opportunities">Best 2027 Opportunities</button>
+      <button class="tab-btn" data-tab="calendar">Interactive 2027 Calendar</button>
+      <button class="tab-btn" data-tab="itinerary">My Trip Itinerary (<span id="itineraryBadge">0</span>)</button>
+    </nav>
+
+    <!-- TAB 1: OPPORTUNITIES -->
+    <section id="tab-opportunities" class="tab-panel active">
+      <div class="filter-bar no-print">
+        <span class="control-label">Filter:</span>
+        <button class="pill active" data-filter="all">All Windows</button>
+        <button class="pill" data-filter="zero">0 Leaves (Free Long Weekends)</button>
+        <button class="pill" data-filter="short">1–2 Leaves (4–5 Day Trips)</button>
+        <button class="pill" data-filter="mega">3–5 Leaves (8–10 Day Mega Trips)</button>
+        <button class="pill" data-filter="winter">Winter (Jan, Nov, Dec)</button>
+        <button class="pill" data-filter="spring_summer">Spring/Summer (Mar–May)</button>
+        <button class="pill" data-filter="monsoon_festive">Monsoon &amp; Festive (Jun–Oct)</button>
+      </div>
+      <div id="oppGrid" class="opp-grid"></div>
+    </section>
+
+    <!-- TAB 2: CALENDAR -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="calendar-legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--weekend-bg)"></span> Weekend</span>
+        <span class="legend-item"><span class="swatch" style="background:#fde4a6"></span> Gazetted Holiday</span>
+        <span class="legend-item"><span class="swatch" style="background:#dfe5fc"></span> State / Corporate Holiday</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--terracotta)"></span> Planned Leave (Click any date to toggle)</span>
+        <span class="legend-item"><span class="swatch" style="background:#fff; border-bottom:3px solid var(--green)"></span> 3+ Day Trip Streak</span>
+        <span style="margin-left:auto; font-size:12px; color:var(--muted);">Tip: Click working days between holidays &amp; weekends to build custom trips.</span>
+      </div>
+      <div id="calendarGrid" class="cal-grid"></div>
+    </section>
+
+    <!-- TAB 3: ITINERARY -->
+    <section id="tab-itinerary" class="tab-panel">
+      <div class="itinerary-summary">
+        <div>
+          <h2 style="margin:0 0 2px; font-size:1.25rem; color:var(--teal);">Your Planned 2027 Trips (3+ Consecutive Days)</h2>
+          <div style="font-size:13px; color:var(--muted);">Automatically synced from your calendar leaves, city holidays, and weekends. Export to Google Calendar, Apple Calendar, or Outlook with <code>.ics</code>.</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <label class="no-print" style="font-size:12.5px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="icsIncludeLeaves" checked style="accent-color:var(--teal);" />
+            Include individual leave-day reminders in .ics
+          </label>
+          <button class="btn btn-gold no-print" onclick="exportICS()">Download .ics File</button>
+          <div style="text-align:right;">
+            <div style="font-size:11.5px; text-transform:uppercase; color:var(--muted); font-weight:700;">Estimated Annual Budget</div>
+            <div id="totalBudgetINR" style="font-size:1.45rem; font-weight:800; color:var(--terracotta);">₹0</div>
+          </div>
+        </div>
+      </div>
+      <div id="itineraryList" class="trip-list"></div>
+    </section>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // 2027 India Holiday Master List (Verified 2027 Calendar Weekdays)
+    const BASE_HOLIDAYS = [
+      { id: "nyd", date: "2027-01-01", name: "New Year's Day", type: "regional", note: "Common corporate holiday" },
+      { id: "sankranti_bhogi", date: "2027-01-14", name: "Bhogi / Makar Sankranti (AP/TS/North)", type: "regional", note: "State/Restricted holiday" },
+      { id: "sankranti_ka_pongal", date: "2027-01-15", name: "Makara Sankranti (KA) / Pongal (TN)", type: "regional", note: "Karnataka & Tamil Nadu Public Holiday" },
+      { id: "republic", date: "2027-01-26", name: "Republic Day", type: "gazetted", note: "National Holiday" },
+      { id: "vasant", date: "2027-02-11", name: "Vasant Panchami", type: "regional", note: "Restricted holiday" },
+      { id: "shivaji", date: "2027-02-19", name: "Chhatrapati Shivaji Maharaj Jayanti", type: "regional", note: "Maharashtra State Holiday" },
+      { id: "shivaratri", date: "2027-03-06", name: "Maha Shivaratri", type: "regional", note: "Falls on Saturday" },
+      { id: "eid_fitr", date: "2027-03-10", name: "Id-ul-Fitr (Ramzan Eid)", type: "gazetted", moon: true, note: "Subject to moon sighting" },
+      { id: "good_friday", date: "2027-03-26", name: "Good Friday", type: "gazetted", note: "Central & State Gazetted" },
+      { id: "ugadi", date: "2027-04-07", name: "Ugadi / Gudi Padwa", type: "regional", note: "KA, MH, AP, TS State Holiday" },
+      { id: "ambedkar", date: "2027-04-14", name: "Ambedkar Jayanti / Vishu / Puthandu / Baisakhi", type: "regional", note: "Widely observed state & bank holiday" },
+      { id: "ram_navami", date: "2027-04-15", name: "Ram Navami", type: "gazetted", note: "Central Gazetted" },
+      { id: "mahavir", date: "2027-04-19", name: "Mahavir Jayanti", type: "gazetted", note: "Central Gazetted" },
+      { id: "may_day", date: "2027-05-01", name: "May Day / Maharashtra Day", type: "regional", note: "Falls on Saturday" },
+      { id: "bakrid", date: "2027-05-17", name: "Id-ul-Zuha (Bakrid)", type: "gazetted", moon: true, note: "Subject to moon sighting" },
+      { id: "buddha", date: "2027-05-20", name: "Buddha Purnima", type: "gazetted", note: "Central Gazetted" },
+      { id: "muharram", date: "2027-06-16", name: "Muharram", type: "gazetted", moon: true, note: "Subject to moon sighting" },
+      { id: "indep", date: "2027-08-15", name: "Independence Day & Milad-un-Nabi", type: "gazetted", note: "Falls on Sunday in 2027" },
+      { id: "rakhi", date: "2027-08-17", name: "Raksha Bandhan", type: "regional", note: "North/West India" },
+      { id: "janmashtami", date: "2027-08-25", name: "Janmashtami (Vaishnav)", type: "gazetted", note: "Central Gazetted" },
+      { id: "ganesh", date: "2027-09-04", name: "Ganesh Chaturthi", type: "regional", note: "Falls on Saturday" },
+      { id: "onam", date: "2027-09-12", name: "Thiruvonam (Onam)", type: "regional", note: "Falls on Sunday" },
+      { id: "mahalaya", date: "2027-09-29", name: "Mahalaya Amavasya", type: "regional", note: "Karnataka & West Bengal" },
+      { id: "gandhi", date: "2027-10-02", name: "Gandhi Jayanti", type: "gazetted", note: "Falls on Saturday" },
+      { id: "navami", date: "2027-10-08", name: "Maha Navami / Ayudha Puja", type: "regional", note: "Observed in South/East states" },
+      { id: "dussehra", date: "2027-10-09", name: "Dussehra (Vijayadashami)", type: "gazetted", note: "Falls on Saturday" },
+      { id: "valmiki", date: "2027-10-15", name: "Maharshi Valmiki Jayanti", type: "regional", note: "Karnataka State Holiday (Friday)" },
+      { id: "choti_diwali", date: "2027-10-28", name: "Naraka Chaturdashi (Choti Diwali)", type: "regional", note: "Karnataka / Corporate Diwali Eve" },
+      { id: "diwali", date: "2027-10-29", name: "Diwali (Lakshmi Puja)", type: "gazetted", note: "Central Gazetted" },
+      { id: "rajyotsava", date: "2027-11-01", name: "Kannada Rajyotsava", type: "regional", note: "Karnataka State Holiday (Monday)" },
+      { id: "chhath", date: "2027-11-04", name: "Chhath Puja", type: "regional", note: "Bihar, UP, Jharkhand, Delhi" },
+      { id: "nanak", date: "2027-11-14", name: "Guru Nanak Jayanti", type: "gazetted", note: "Falls on Sunday" },
+      { id: "kanakadasa", date: "2027-11-16", name: "Kanakadasa Jayanti", type: "regional", note: "Karnataka State Holiday (Tuesday)" },
+      { id: "xmas", date: "2027-12-25", name: "Christmas Day", type: "gazetted", note: "Falls on Saturday" },
+      { id: "nye", date: "2027-12-31", name: "New Year's Eve", type: "regional", note: "Optional Corporate Holiday" }
+    ];
+
+    // City Profiles (State Holidays + Regional Travel Ideas)
+    const CITY_PROFILES = {
+      bangalore: {
+        label: "Bangalore (Karnataka)",
+        subtitle: "Tailored for departures from Bangalore with Karnataka & National holidays. Includes zero-leave Karnataka gems like Makara Sankranti (Jan 15) and the 5-day Diwali + Kannada Rajyotsava cluster (Oct 28 – Nov 1)!",
+        holidays: ["nyd", "sankranti_ka_pongal", "republic", "shivaratri", "eid_fitr", "good_friday", "ugadi", "ambedkar", "ram_navami", "may_day", "bakrid", "buddha", "muharram", "indep", "ganesh", "gandhi", "navami", "dussehra", "choti_diwali", "diwali", "rajyotsava", "xmas"],
+        holiDefault: false, // Many Bangalore tech firms swap Holi or keep optional; user can toggle easily
+        shortDests: {
+          winter: ["Coorg & Kabini (Drive)", "Hampi Heritage (Overnight)", "Pondicherry (Drive)", "Gokarna & Dandeli"],
+          spring_summer: ["Chikmagalur Coffee Estates", "Ooty & Coonoor (Drive)", "Kodaikanal", "Sakleshpur / Yercaud"],
+          monsoon_festive: ["Wayanad (Drive)", "Sakleshpur & Agumbe", "Coorg Monsoon", "Jog Falls & Honnavar"],
+          festive: ["Mysuru (Dasara!)", "Hampi", "Goa (Drive/Overnight)", "Varkala / Alleppey"]
+        },
+        longDests: {
+          winter: ["Andaman (Direct BLR Flight)", "Rann of Kutch & Udaipur", "Goa & South Konkan", "Kerala Backwaters"],
+          spring_summer: ["Kashmir Spring (BLR Flight)", "Sikkim & Darjeeling", "Meghalaya & Shillong", "Leh–Ladakh / Spiti"],
+          monsoon_festive: ["Udaipur & Mount Abu", "Valley of Flowers", "Munnar & Thekkady", "Sri Lanka / Bhutan Nearby"],
+          festive: ["Rajasthan Royal Circuit", "Varanasi & Prayagraj", "Ziro Valley & Kaziranga", "Andaman Scuba"]
+        }
+      },
+      mumbai: {
+        label: "Mumbai / Pune (Maharashtra)",
+        subtitle: "Tailored for Mumbai & Pune with Maharashtra holidays (Shivaji Jayanti, Gudi Padwa, Maharashtra Day, Ganesh Chaturthi) and Sahyadri, Konkan, and flight getaways.",
+        holidays: ["nyd", "republic", "shivaji", "shivaratri", "eid_fitr", "holi", "good_friday", "ugadi", "ambedkar", "ram_navami", "mahavir", "may_day", "bakrid", "buddha", "muharram", "indep", "janmashtami", "ganesh", "gandhi", "dussehra", "diwali", "nanak", "xmas"],
+        holiDefault: true,
+        shortDests: {
+          winter: ["Alibaug & Kashid", "Tarkarli & Malvan", "Nashik Vineyards", "Mahabaleshwar"],
+          spring_summer: ["Panchgani & Tapola", "Matheran", "Saputara", "Bhandardara"],
+          monsoon_festive: ["Lonavala & Tamhini Ghat", "Bhimashankar / Kaas", "Goa Monsoon", "Coorg (Flight)"],
+          festive: ["Goa (Drive/Flight)", "Udaipur", "Daman / Diu", "Konkan Coast"]
+        },
+        longDests: {
+          winter: ["Rann of Kutch", "Andaman Islands", "Jaisalmer & Jodhpur", "Kerala"],
+          spring_summer: ["Kashmir", "Himachal (Tirthan/Manali)", "Leh–Ladakh", "Meghalaya"],
+          monsoon_festive: ["Udaipur & Kumbhalgarh", "Valley of Flowers", "Munnar & Wayanad", "Cherrapunji"],
+          festive: ["Rajasthan Circuit", "Sikkim & Gangtok", "Kerala Backwaters", "Kaziranga"]
+        }
+      },
+      delhi: {
+        label: "Delhi NCR",
+        subtitle: "Tailored for Delhi NCR with Central Gazetted & North India holidays, pairing quick Himalayan road trips with long-haul flights.",
+        holidays: ["nyd", "republic", "eid_fitr", "holi", "good_friday", "ambedkar", "ram_navami", "mahavir", "bakrid", "buddha", "muharram", "indep", "rakhi", "janmashtami", "gandhi", "dussehra", "diwali", "chhath", "nanak", "xmas"],
+        holiDefault: true,
+        shortDests: {
+          winter: ["Jaipur & Ranthambore", "Jim Corbett", "Agra & Bharatpur", "Auli (Snow!)"],
+          spring_summer: ["Rishikesh & Mussoorie", "Nainital & Mukteshwar", "Lansdowne", "Dharamshala"],
+          monsoon_festive: ["Udaipur", "Kasauli", "Shimla & Mashobra", "Chail"],
+          festive: ["Varanasi", "Jodhpur", "Jim Corbett", "Amritsar"]
+        },
+        longDests: {
+          winter: ["Goa & Gokarna", "Andaman Islands", "Kerala", "Rann of Kutch"],
+          spring_summer: ["Kashmir Tulip/Spring", "Spiti & Kinnaur", "Leh–Ladakh", "Sikkim & Darjeeling"],
+          monsoon_festive: ["Valley of Flowers", "Udaipur & Mount Abu", "Coorg & Wayanad", "Meghalaya"],
+          festive: ["Jaisalmer & Rajasthan", "Kerala Backwaters", "Tawang & Arunachal", "Andaman"]
+        }
+      },
+      hyderabad: {
+        label: "Hyderabad (Telangana)",
+        subtitle: "Tailored for Hyderabad with Telangana & Sankranti/Ugadi holidays, plus Deccan road trips and direct-flight escapes.",
+        holidays: ["nyd", "sankranti_bhogi", "sankranti_ka_pongal", "republic", "eid_fitr", "holi", "good_friday", "ugadi", "ambedkar", "ram_navami", "bakrid", "buddha", "muharram", "indep", "janmashtami", "ganesh", "gandhi", "navami", "dussehra", "diwali", "xmas"],
+        holiDefault: true,
+        shortDests: {
+          winter: ["Hampi (Drive)", "Araku Valley & Vizag", "Srisailam", "Pondicherry"],
+          spring_summer: ["Horsley Hills", "Ooty & Coonoor", "Coorg", "Kodaikanal"],
+          monsoon_festive: ["Coorg & Chikmagalur", "Lonavala / Mahabaleshwar", "Wayanad", "Maredumilli"],
+          festive: ["Goa", "Udaipur", "Varanasi", "Mysuru"]
+        },
+        longDests: {
+          winter: ["Andaman Islands", "Kerala Backwaters", "Rajasthan", "Rann of Kutch"],
+          spring_summer: ["Kashmir", "Himachal", "Sikkim", "Leh–Ladakh"],
+          monsoon_festive: ["Valley of Flowers", "Munnar", "Udaipur", "Meghalaya"],
+          festive: ["Rajasthan Royal Circuit", "Kerala", "Tawang", "Goa & Konkan"]
+        }
+      },
+      chennai: {
+        label: "Chennai (Tamil Nadu)",
+        subtitle: "Tailored for Chennai with Pongal (Jan 15), Tamil New Year (Apr 14), and Ayudha Puja (Oct 8) holidays.",
+        holidays: ["nyd", "sankranti_ka_pongal", "republic", "eid_fitr", "good_friday", "ambedkar", "ram_navami", "may_day", "bakrid", "muharram", "indep", "janmashtami", "ganesh", "gandhi", "navami", "dussehra", "diwali", "xmas"],
+        holiDefault: false,
+        shortDests: {
+          winter: ["Pondicherry & Pichavaram", "Chettinad & Madurai", "Rameswaram & Dhanushkodi", "Kanyakumari"],
+          spring_summer: ["Yercaud & Kolli Hills", "Kodaikanal", "Ooty & Coonoor", "Valparai"],
+          monsoon_festive: ["Coorg", "Wayanad", "Munnar", "Courtallam Waterfalls"],
+          festive: ["Mysuru", "Hampi", "Varkala", "Goa"]
+        },
+        longDests: {
+          winter: ["Andaman (Direct MAA Flight)", "Kerala Backwaters", "Jaipur & Udaipur", "Rann of Kutch"],
+          spring_summer: ["Kashmir", "Sikkim & Darjeeling", "Himachal", "Leh–Ladakh"],
+          monsoon_festive: ["Udaipur", "Valley of Flowers", "Meghalaya", "Sri Lanka Nearby"],
+          festive: ["Rajasthan", "Varanasi", "Kaziranga", "Andaman"]
+        }
+      },
+      kolkata: {
+        label: "Kolkata (West Bengal)",
+        subtitle: "Tailored for Kolkata with Bengal holidays including Mahalaya, Durga Puja (Oct 8–9), and Kali Puja / Diwali.",
+        holidays: ["nyd", "republic", "vasant", "eid_fitr", "holi", "good_friday", "ambedkar", "ram_navami", "may_day", "bakrid", "buddha", "muharram", "indep", "janmashtami", "mahalaya", "gandhi", "navami", "dussehra", "diwali", "nanak", "xmas"],
+        holiDefault: true,
+        shortDests: {
+          winter: ["Sundarbans", "Shantiniketan", "Mandarmani / Tajpur", "Bishnupur"],
+          spring_summer: ["Darjeeling & Kalimpong", "Dooars", "Kurseong", "Rishyap & Lava"],
+          monsoon_festive: ["Shillong & Cherrapunji", "Puri & Konark", "Gopalpur-on-Sea", "Darjeeling Monsoon"],
+          festive: ["Varanasi", "Kaziranga", "Sikkim", "Tawang"]
+        },
+        longDests: {
+          winter: ["Andaman (Direct CCU Flight)", "Rajasthan", "Kerala", "Rann of Kutch"],
+          spring_summer: ["North Sikkim (Lachung/Yumthang)", "Kashmir", "Arunachal Pradesh", "Leh–Ladakh"],
+          monsoon_festive: ["Munnar & Wayanad", "Udaipur", "Valley of Flowers", "Goa"],
+          festive: ["Rajasthan Circuit", "Spiti Valley", "Kerala Backwaters", "Meghalaya"]
+        }
+      },
+      all_india: {
+        label: "All India (Central Gazetted)",
+        subtitle: "Standard Central Government Gazetted 2027 holiday calendar with nationwide India destination picks.",
+        holidays: ["republic", "eid_fitr", "holi", "good_friday", "ram_navami", "mahavir", "bakrid", "buddha", "muharram", "indep", "janmashtami", "gandhi", "dussehra", "diwali", "nanak", "xmas"],
+        holiDefault: true,
+        shortDests: {
+          winter: ["Rann of Kutch", "Jaipur & Pushkar", "Goa", "Pondicherry"],
+          spring_summer: ["Rishikesh & Mussoorie", "Coorg", "Ooty", "Darjeeling"],
+          monsoon_festive: ["Mahabaleshwar", "Wayanad", "Udaipur", "Munnar"],
+          festive: ["Varanasi", "Mysuru", "Hampi", "Ranthambore"]
+        },
+        longDests: {
+          winter: ["Andaman Islands", "Jaisalmer & Jodhpur", "Kerala Backwaters", "Auli"],
+          spring_summer: ["Kashmir", "Leh–Ladakh", "Sikkim", "Meghalaya"],
+          monsoon_festive: ["Valley of Flowers", "Udaipur", "Cherrapunji", "Coorg"],
+          festive: ["Rajasthan Circuit", "Ziro & Kaziranga", "Kerala", "Spiti Valley"]
+        }
+      }
+    };
+
+    // Curated 2027 Opportunities (dynamically picks city-tailored destinations)
+    function getOpportunities(holiDate, cityKey) {
+      const profile = CITY_PROFILES[cityKey] || CITY_PROFILES.bangalore;
+      const isHoliTue = holiDate === "2027-03-23";
+      return [
+        {
+          id: "opp-nyd",
+          title: "New Year Kickoff Weekend",
+          start: "2027-01-01",
+          end: "2027-01-03",
+          season: "winter",
+          category: "zero",
+          pitch: "Start 2027 with a crisp 3-day winter getaway if Jan 1 (Friday) is off at work.",
+          destinations: profile.shortDests.winter,
+          tags: ["Winter", "Short Escape", "0–1 Leave"]
+        },
+        {
+          id: "opp-sankranti",
+          title: cityKey === "bangalore" ? "Makara Sankranti 3-Day Free Weekend" : "Makar Sankranti / Pongal Escape",
+          start: state.enabledHolidays["sankranti_bhogi"] ? "2027-01-14" : "2027-01-15",
+          end: "2027-01-17",
+          season: "winter",
+          category: state.enabledHolidays["sankranti_ka_pongal"] ? "zero" : "short",
+          pitch: cityKey === "bangalore"
+            ? "Makara Sankranti is Fri, Jan 15 in Karnataka! Enjoy a built-in 3-day winter weekend with 0 leaves (or add Thu Jan 14 for 4 days)."
+            : "Combine Thu Jan 14 / Fri Jan 15 regional holidays with the weekend for kite festivals or coastal warmth.",
+          destinations: profile.shortDests.winter,
+          tags: ["0 Leaves in KA/TN", "Cool Weather", "Weekend Drive"]
+        },
+        {
+          id: "opp-republic",
+          title: "Republic Day 4-Day Golden Weekend",
+          start: "2027-01-23",
+          end: "2027-01-26",
+          season: "winter",
+          category: "short",
+          pitch: "Republic Day falls on Tuesday. Take Mon Jan 25 off (1 leave) for a 4-day peak-winter break!",
+          destinations: profile.longDests.winter,
+          tags: ["4x ROI", "Peak Winter", "1 Leave"]
+        },
+        {
+          id: "opp-shivaji",
+          title: "Shivaji Jayanti 3-Day Weekend",
+          start: "2027-02-19",
+          end: "2027-02-21",
+          season: "winter",
+          category: "zero",
+          pitch: "Fri Feb 19 is a state holiday in Maharashtra (or a 1-leave February escape elsewhere before summer starts).",
+          destinations: profile.shortDests.winter,
+          tags: ["February Escape", "Pleasant Weather"]
+        },
+        {
+          id: "opp-eid",
+          title: "Id-ul-Fitr Spring 5-Day Break",
+          start: "2027-03-10",
+          end: "2027-03-14",
+          season: "spring_summer",
+          category: "short",
+          pitch: "Eid is on Wed Mar 10 (moon-dependent). Bridge Thu–Fri (2 leaves) into a pleasant 5-day March trip.",
+          destinations: profile.shortDests.spring_summer,
+          tags: ["5 Days", "Wildlife / Hills", "Pre-Summer"]
+        },
+        {
+          id: "opp-holi-mega",
+          title: "Holi + Good Friday 9-Day Mega Break",
+          start: "2027-03-20",
+          end: "2027-03-28",
+          season: "spring_summer",
+          category: "mega",
+          pitch: isHoliTue
+            ? "Holi (Tue Mar 23) + Good Friday (Fri Mar 26) in the same week. Take Mon 22, Wed 24, Thu 25 (3–4 leaves) for 9 full days!"
+            : "Holi (Mon Mar 22) + Good Friday (Fri Mar 26) in the same week. Take Tue 23, Wed 24, Thu 25 (3–4 leaves) for 9 full days!",
+          destinations: profile.longDests.spring_summer,
+          tags: ["9 Days", "Long Haul", "Spring Bloom"]
+        },
+        {
+          id: "opp-goodfriday",
+          title: "Good Friday 3-Day Free Weekend",
+          start: "2027-03-26",
+          end: "2027-03-28",
+          season: "spring_summer",
+          category: "zero",
+          pitch: "Zero leaves needed! Ideal 3-day Easter weekend getaway before April heat ramps up.",
+          destinations: profile.shortDests.spring_summer,
+          tags: ["0 Leaves", "Hill Station", "Road Trip"]
+        },
+        {
+          id: "opp-april-short",
+          title: "Ram Navami + Mahavir Jayanti 5–6 Day Break",
+          start: "2027-04-14",
+          end: "2027-04-19",
+          season: "spring_summer",
+          category: "short",
+          pitch: "Ram Navami (Thu Apr 15) + Mahavir Jayanti (Mon Apr 19) sandwich Fri Apr 16! 1–2 leaves unlocks 5–6 days (6 days if Apr 14 Ambedkar Jayanti is off).",
+          destinations: profile.longDests.spring_summer,
+          tags: ["High ROI", "Kashmir Tulips", "Himalayas"]
+        },
+        {
+          id: "opp-bakrid",
+          title: "Bakrid 3-Day Free Weekend",
+          start: "2027-05-15",
+          end: "2027-05-17",
+          season: "spring_summer",
+          category: "zero",
+          pitch: "Mon May 17 is Bakrid (moon-dependent), giving a built-in 3-day summer hill escape with 0 leaves.",
+          destinations: profile.shortDests.spring_summer,
+          tags: ["0 Leaves", "Beat the Heat", "Hills"]
+        },
+        {
+          id: "opp-may-mega",
+          title: "Bakrid + Buddha Purnima 9-Day Summer Escape",
+          start: "2027-05-15",
+          end: "2027-05-23",
+          season: "spring_summer",
+          category: "mega",
+          pitch: "Mon May 17 (Bakrid) + Thu May 20 (Buddha Purnima) sit in the same week. Use 3 leaves (Tue 18, Wed 19, Fri 21) for 9 days!",
+          destinations: profile.longDests.spring_summer,
+          tags: ["3 Leaves → 9 Days", "Peak Ladakh", "Summer Escape"]
+        },
+        {
+          id: "opp-buddha",
+          title: "Buddha Purnima 4-Day Hill Escape",
+          start: "2027-05-20",
+          end: "2027-05-23",
+          season: "spring_summer",
+          category: "short",
+          pitch: "Buddha Purnima is Thu May 20. Take just Fri May 21 off for a 4-day mountain escape.",
+          destinations: profile.shortDests.spring_summer,
+          tags: ["4x ROI", "Summer Hills"]
+        },
+        {
+          id: "opp-muharram",
+          title: "Muharram Early Monsoon 5-Day Break",
+          start: "2027-06-16",
+          end: "2027-06-20",
+          season: "monsoon_festive",
+          category: "short",
+          pitch: "Wed Jun 16 is Muharram (moon-dependent). Bridge Thu–Fri (2 leaves) right as monsoon greenery arrives.",
+          destinations: profile.shortDests.monsoon_festive,
+          tags: ["Monsoon Starts", "Waterfalls", "Off-Peak"]
+        },
+        {
+          id: "opp-janmashtami",
+          title: "Janmashtami Monsoon 5-Day Retreat",
+          start: "2027-08-25",
+          end: "2027-08-29",
+          season: "monsoon_festive",
+          category: "short",
+          pitch: "Independence Day falls on Sunday in 2027, making Janmashtami (Wed Aug 25) August's best bridge! Take Thu–Fri for 5 days.",
+          destinations: profile.longDests.monsoon_festive,
+          tags: ["Peak Monsoon", "Valley of Flowers", "5 Days"]
+        },
+        {
+          id: "opp-dussehra",
+          title: "Dussehra / Ayudha Puja Cultural Weekend",
+          start: "2027-10-08",
+          end: "2027-10-10",
+          season: "monsoon_festive",
+          category: "zero",
+          pitch: "Dussehra falls on Sat Oct 9; with Ayudha Puja / Maha Navami (Fri Oct 8), you get a 3-day cultural weekend (or 1 leave).",
+          destinations: profile.shortDests.festive,
+          tags: ["Mysuru / Kolkata", "Post-Monsoon", "Festive"]
+        },
+        {
+          id: "opp-valmiki",
+          title: "Valmiki Jayanti 3-Day October Weekend",
+          start: "2027-10-15",
+          end: "2027-10-17",
+          season: "monsoon_festive",
+          category: "zero",
+          pitch: "Fri Oct 15 is Valmiki Jayanti in Karnataka — a crisp post-monsoon 3-day weekend (or 1-leave October getaway).",
+          destinations: profile.shortDests.festive,
+          tags: ["Oct Post-Monsoon", "3 Days"]
+        },
+        {
+          id: "opp-diwali-rajyotsava",
+          title: cityKey === "bangalore" ? "Diwali + Kannada Rajyotsava 5-Day FREE Break!" : "Diwali 3–5 Day Festive Weekend",
+          start: (state.enabledHolidays["choti_diwali"] ? "2027-10-28" : "2027-10-29"),
+          end: (state.enabledHolidays["rajyotsava"] ? "2027-11-01" : "2027-10-31"),
+          season: "monsoon_festive",
+          category: "zero",
+          pitch: cityKey === "bangalore"
+            ? "Bangalore jackpot! Naraka Chaturdashi (Thu Oct 28) + Diwali (Fri Oct 29) + Weekend + Kannada Rajyotsava (Mon Nov 1) = 5 DAYS OFF WITH ZERO LEAVES!"
+            : "Diwali is Fri Oct 29 — enjoy a 3-day weekend with 0 leaves (or up to 5 days if Choti Diwali / Nov 1 is off).",
+          destinations: profile.longDests.festive,
+          tags: ["0 Leaves in BLR!", "5 Days Free", "Festive Season"]
+        },
+        {
+          id: "opp-diwali-mega",
+          title: cityKey === "bangalore" ? "Diwali + Rajyotsava 10-Day Mega Trip" : "Diwali 9-Day Autumn Mega Holiday",
+          start: "2027-10-23",
+          end: (state.enabledHolidays["rajyotsava"] ? "2027-11-01" : "2027-10-31"),
+          season: "monsoon_festive",
+          category: "mega",
+          pitch: cityKey === "bangalore"
+            ? "Take just 3 leaves (Mon Oct 25, Tue Oct 26, Wed Oct 27) before Thu Oct 28–Mon Nov 1 to unlock a massive 10-DAY autumn trip!"
+            : "Take Mon Oct 25–Thu Oct 28 (3–4 leaves) leading into Diwali weekend for 9 incredible autumn days.",
+          destinations: profile.longDests.festive,
+          tags: ["3 Leaves → 10 Days (BLR)", "Best Weather", "Mega Break"]
+        },
+        {
+          id: "opp-kanakadasa",
+          title: "Kanakadasa Jayanti 4-Day Bridge (KA)",
+          start: "2027-11-13",
+          end: "2027-11-16",
+          season: "winter",
+          category: "short",
+          pitch: "Kanakadasa Jayanti is Tue Nov 16 in Karnataka. Bridge Mon Nov 15 (1 leave) for a 4-day November wildlife/coffee break.",
+          destinations: profile.shortDests.winter,
+          tags: ["Karnataka Holiday", "1 Leave → 4 Days", "Wildlife"]
+        },
+        {
+          id: "opp-xmas-nye",
+          title: "Christmas & New Year 9-Day Finale",
+          start: "2027-12-25",
+          end: "2028-01-02",
+          season: "winter",
+          category: "mega",
+          pitch: "Christmas is Sat Dec 25, 2027. Take Mon Dec 27–Fri Dec 31 (4–5 leaves) to stretch right into Jan 2, 2028!",
+          destinations: profile.longDests.winter,
+          tags: ["Year-End", "9 Days", "Beach / Snow"]
+        }
+      ];
+    }
+
+    // State
+    const STORAGE_KEY = "india_2027_trip_planner_v2";
+    let state = {
+      city: "bangalore",
+      leaveBudget: 18,
+      weekendMode: "sat_sun",
+      holiMode: "2027-03-23",
+      enabledHolidays: {},
+      leaves: [],
+      tripMeta: {},
+      activeTab: "opportunities",
+      activeFilter: "all"
+    };
+
+    function applyCityHolidays(cityKey, silent = false) {
+      const profile = CITY_PROFILES[cityKey] || CITY_PROFILES.bangalore;
+      state.city = cityKey;
+      BASE_HOLIDAYS.forEach(h => {
+        state.enabledHolidays[h.id] = profile.holidays.includes(h.id);
+      });
+      state.enabledHolidays["holi"] = !!profile.holiDefault;
+      if (!silent) {
+        showToast(`Loaded ${profile.label} 2027 holiday calendar`);
+        renderAll();
+      }
+    }
+
+    function loadState() {
+      let hasSaved = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+          hasSaved = true;
+        }
+      } catch (e) {}
+
+      if (!hasSaved) {
+        applyCityHolidays("bangalore", true);
+        // Smart starter leaves for Bangalore within 18-day budget
+        state.leaves = ["2027-01-25", "2027-04-16", "2027-05-18", "2027-05-19", "2027-05-21", "2027-10-25", "2027-10-26", "2027-10-27"];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Date Helpers
+    function parseISO(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function formatISO(dt) {
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    }
+    function addDays(str, n) {
+      const dt = parseISO(str);
+      dt.setUTCDate(dt.getUTCDate() + n);
+      return formatISO(dt);
+    }
+    function eachDay(startStr, endStr) {
+      const res = [];
+      let cur = startStr;
+      while (cur <= endStr) {
+        res.push(cur);
+        cur = addDays(cur, 1);
+      }
+      return res;
+    }
+    function formatHuman(str) {
+      const dt = parseISO(str);
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      return `${days[dt.getUTCDay()]}, ${months[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+    }
+    function formatShort(str) {
+      const dt = parseISO(str);
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${months[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+    }
+
+    function isWeekend(dateStr) {
+      const dt = parseISO(dateStr);
+      const dow = dt.getUTCDay();
+      if (dow === 0) return true;
+      if (dow !== 6) return false;
+      if (state.weekendMode === "sat_sun") return true;
+      if (state.weekendMode === "sun_only") return false;
+      const satIndex = Math.ceil(dt.getUTCDate() / 7);
+      return satIndex === 2 || satIndex === 4;
+    }
+
+    function getActiveHolidaysList() {
+      const list = [...BASE_HOLIDAYS, {
+        id: "holi",
+        date: state.holiMode,
+        name: state.holiMode === "2027-03-23" ? "Holi (DoPT / Central)" : "Holi (Panchang / State)",
+        type: "gazetted",
+        note: "Toggle date in top bar"
+      }];
+      return list.filter(h => state.enabledHolidays[h.id]);
+    }
+
+    function getHolidayMap() {
+      const map = {};
+      getActiveHolidaysList().forEach(h => {
+        if (!map[h.date]) map[h.date] = [];
+        map[h.date].push(h);
+      });
+      return map;
+    }
+
+    function isDayOff(dateStr, holMap, leaveSet) {
+      if (dateStr === "2028-01-01" || dateStr === "2028-01-02") return true;
+      return isWeekend(dateStr) || Boolean(holMap[dateStr]) || leaveSet.has(dateStr);
+    }
+
+    function detectTrips() {
+      const holMap = getHolidayMap();
+      const leaveSet = new Set(state.leaves);
+      const allDays = eachDay("2027-01-01", "2028-01-02");
+      const trips = [];
+      let current = [];
+
+      for (const d of allDays) {
+        if (isDayOff(d, holMap, leaveSet)) {
+          current.push(d);
+        } else {
+          if (current.length >= 3 && current[0].startsWith("2027-")) {
+            trips.push(buildTripObj(current, holMap, leaveSet));
+          }
+          current = [];
+        }
+      }
+      if (current.length >= 3 && current[0].startsWith("2027-")) {
+        trips.push(buildTripObj(current, holMap, leaveSet));
+      }
+      return trips;
+    }
+
+    function buildTripObj(days, holMap, leaveSet) {
+      const leavesInTrip = days.filter(d => leaveSet.has(d) && !isWeekend(d) && !holMap[d]);
+      const holidaysInTrip = [];
+      days.forEach(d => {
+        if (holMap[d]) holMap[d].forEach(h => holidaysInTrip.push(`${h.name} (${formatShort(d)})`));
+      });
+      return {
+        start: days[0],
+        end: days[days.length - 1],
+        days,
+        totalDays: days.length,
+        leavesUsed: leavesInTrip,
+        holidaysInTrip
+      };
+    }
+
+    function getSuggestionsForTrip(startStr, endStr) {
+      const opps = getOpportunities(state.holiMode, state.city);
+      const match = opps.find(o => !(endStr < o.start || startStr > o.end));
+      if (match) return match.destinations;
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.bangalore;
+      const month = Number(startStr.split("-")[1]);
+      if ([1,2,11,12].includes(month)) return profile.shortDests.winter;
+      if ([3,4,5].includes(month)) return profile.shortDests.spring_summer;
+      if ([6,7,8,9].includes(month)) return profile.shortDests.monsoon_festive;
+      return profile.shortDests.festive;
+    }
+
+    // Exact Annual Leave Balance Auto-Optimizer
+    function autoOptimizeForBalance() {
+      const budget = Math.max(0, Number(state.leaveBudget) || 0);
+      const holMap = getHolidayMap();
+      const opps = getOpportunities(state.holiMode, state.city);
+
+      // Score each opportunity by travelDays / neededLeaves (preferring 1-4 leave high-leverage bridges)
+      const candidates = opps.map(o => {
+        const days = eachDay(o.start, o.end);
+        const needed = days.filter(d => !d.startsWith("2028-") && !isWeekend(d) && !holMap[d]);
+        return {
+          opp: o,
+          needed,
+          cost: needed.length,
+          gain: days.length,
+          roi: needed.length === 0 ? 999 : days.length / needed.length
+        };
+      }).filter(c => c.cost > 0)
+        .sort((a, b) => (b.roi - a.roi) || (b.gain - a.gain));
+
+      let remaining = budget;
+      const chosenLeaves = new Set();
+      const chosenRanges = [];
+
+      for (const c of candidates) {
+        // Avoid overlapping with an already chosen window
+        const overlaps = chosenRanges.some(r => !(c.opp.end < r.start || c.opp.start > r.end));
+        if (overlaps) continue;
+        // Count incremental leaves needed
+        const newLeaves = c.needed.filter(d => !chosenLeaves.has(d));
+        if (newLeaves.length <= remaining) {
+          newLeaves.forEach(d => chosenLeaves.add(d));
+          remaining -= newLeaves.length;
+          chosenRanges.push({ start: c.opp.start, end: c.opp.end });
+        }
+      }
+
+      state.leaves = [...chosenLeaves].sort();
+      renderAll();
+      const trips = detectTrips();
+      const totalDays = trips.reduce((s, t) => s + t.totalDays, 0);
+      showToast(`Optimized for ${budget} leave balance: ${state.leaves.length} leaves → ${totalDays} trip days!`);
+    }
+
+    // .ics Calendar Export (RFC 5545 compliant)
+    function toICSDate(str) {
+      return str.replace(/-/g, "");
+    }
+    function escapeICS(str) {
+      return String(str)
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+    }
+    function exportICS() {
+      const trips = detectTrips();
+      if (trips.length === 0) {
+        showToast("No 3+ day trips detected to export.");
+        return;
+      }
+      const includeLeaves = document.getElementById("icsIncludeLeaves")?.checked ?? true;
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.bangalore;
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//2027 India Trip Planner//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        `X-WR-CALNAME:${escapeICS("2027 India Trips (" + profile.label + ")")}`
+      ];
+
+      trips.forEach((t, idx) => {
+        const meta = state.tripMeta[t.start] || {};
+        const title = meta.title || getSuggestionsForTrip(t.start, t.end)[0];
+        const exclusiveEnd = addDays(t.end, 1); // RFC 5545 VALUE=DATE DTEND is exclusive
+        const descParts = [
+          `Duration: ${t.totalDays} days (${formatHuman(t.start)} to ${formatHuman(t.end)})`,
+          `Origin: ${profile.label}`,
+          `Leaves Used (${t.leavesUsed.length}): ${t.leavesUsed.length ? t.leavesUsed.map(formatHuman).join(", ") : "None (0 leaves!)"}`,
+          t.holidaysInTrip.length ? `Holidays: ${t.holidaysInTrip.join(", ")}` : "",
+          meta.mode ? `Travel Mode: ${meta.mode}` : "",
+          meta.budget ? `Est. Budget: INR ${Number(meta.budget).toLocaleString("en-IN")}` : "",
+          meta.notes ? `Notes: ${meta.notes}` : ""
+        ].filter(Boolean).join("\n");
+
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:india2027-trip-${t.start}-${idx}@tripplanner`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART;VALUE=DATE:${toICSDate(t.start)}`,
+          `DTEND;VALUE=DATE:${toICSDate(exclusiveEnd)}`,
+          `SUMMARY:${escapeICS(`Trip: ${title} (${t.totalDays}d)`)}`,
+          `DESCRIPTION:${escapeICS(descParts)}`,
+          "TRANSP:OPAQUE",
+          "END:VEVENT"
+        );
+
+        if (includeLeaves) {
+          t.leavesUsed.forEach((ld, lIdx) => {
+            const ldEnd = addDays(ld, 1);
+            lines.push(
+              "BEGIN:VEVENT",
+              `UID:india2027-leave-${ld}-${lIdx}@tripplanner`,
+              `DTSTAMP:${nowStamp}`,
+              `DTSTART;VALUE=DATE:${toICSDate(ld)}`,
+              `DTEND;VALUE=DATE:${toICSDate(ldEnd)}`,
+              `SUMMARY:${escapeICS(`[Leave Day] ${title}`)}`,
+              `DESCRIPTION:${escapeICS(`Planned annual leave for ${title} (${formatShort(t.start)} - ${formatShort(t.end)}).`)}`,
+              "TRANSP:OPAQUE",
+              "END:VEVENT"
+            );
+          });
+        }
+      });
+
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `india-2027-trips-${state.city}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${trips.length} trip${trips.length === 1 ? "" : "s"} to .ics calendar!`);
+    }
+
+    // Rendering
+    function renderAll() {
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.bangalore;
+      document.getElementById("heroCityBadge").textContent = `${profile.label} · 2027 Travel Optimizer`;
+      document.getElementById("heroSubtitle").textContent = profile.subtitle;
+
+      const holMap = getHolidayMap();
+      const leaveSet = new Set(state.leaves);
+      const trips = detectTrips();
+
+      renderKPIs(trips, leaveSet, holMap);
+      renderHolidayDrawer();
+      renderOpportunities(holMap, leaveSet);
+      renderCalendar(holMap, leaveSet, trips);
+      renderItinerary(trips);
+      saveState();
+    }
+
+    function renderKPIs(trips, leaveSet, holMap) {
+      const validLeaves = [...leaveSet].filter(d => d.startsWith("2027-") && !isWeekend(d) && !holMap[d]);
+      const leavesUsed = validLeaves.length;
+      const budget = Math.max(0, Number(state.leaveBudget) || 0);
+      const totalTripDays = trips.reduce((sum, t) => sum + t.totalDays, 0);
+
+      document.getElementById("kpiLeavesUsed").textContent = leavesUsed;
+      document.getElementById("kpiLeavesSub").textContent = leavesUsed === 0
+        ? "Zero leaves used so far"
+        : `${validLeaves.slice(0,3).map(formatShort).join(", ")}${validLeaves.length > 3 ? ` +${validLeaves.length - 3} more` : ""}`;
+
+      document.getElementById("kpiTripDays").textContent = totalTripDays;
+      document.getElementById("kpiTripCount").textContent = `${trips.length} trip${trips.length === 1 ? "" : "s"} (3+ days)`;
+
+      const mult = leavesUsed > 0 ? (totalTripDays / leavesUsed).toFixed(1) + "x" : (totalTripDays > 0 ? "∞" : "—");
+      document.getElementById("kpiMultiplier").textContent = mult;
+
+      const pct = budget > 0 ? Math.min(100, Math.round((leavesUsed / budget) * 100)) : (leavesUsed > 0 ? 100 : 0);
+      const fill = document.getElementById("budgetBarFill");
+      fill.style.width = pct + "%";
+      fill.classList.toggle("over", leavesUsed > budget);
+
+      const rem = budget - leavesUsed;
+      document.getElementById("budgetRemainingText").textContent = rem >= 0
+        ? `${rem} leave day${rem === 1 ? "" : "s"} remaining`
+        : `${Math.abs(rem)} day${Math.abs(rem) === 1 ? "" : "s"} over your balance!`;
+
+      document.getElementById("itineraryBadge").textContent = trips.length;
+    }
+
+    function renderHolidayDrawer() {
+      const all = [...BASE_HOLIDAYS, {
+        id: "holi",
+        date: state.holiMode,
+        name: state.holiMode === "2027-03-23" ? "Holi (DoPT Tue)" : "Holi (Panchang Mon)",
+        type: "gazetted",
+        note: "Change date in dropdown"
+      }].sort((a, b) => a.date.localeCompare(b.date));
+
+      const activeCount = all.filter(h => state.enabledHolidays[h.id]).length;
+      document.getElementById("activeHolidayCount").textContent = activeCount;
+
+      const grid = document.getElementById("holidayToggleGrid");
+      grid.innerHTML = all.map(h => {
+        const checked = !!state.enabledHolidays[h.id];
+        const tagClass = h.type === "gazetted" ? "tag-gazetted" : "tag-regional";
+        const tagLabel = h.type === "gazetted" ? "Gazetted" : "State/Corp";
+        return `
+          <label class="holiday-chip ${checked ? "active" : ""}">
+            <div>
+              <div style="font-weight:700;">${h.name}</div>
+              <div style="font-size:11px; color:var(--muted);">${formatHuman(h.date)} · <span class="tag ${tagClass}">${tagLabel}</span>${h.moon ? ' <span class="tag tag-moon">Moon</span>' : ''}</div>
+            </div>
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoliday('${h.id}')" />
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderOpportunities(holMap, leaveSet) {
+      const opps = getOpportunities(state.holiMode, state.city);
+      const filtered = opps.filter(o => {
+        const f = state.activeFilter;
+        const days = eachDay(o.start, o.end);
+        const neededCount = days.filter(d => !d.startsWith("2028-") && !isWeekend(d) && !holMap[d]).length;
+        if (f === "all") return true;
+        if (f === "zero") return neededCount === 0;
+        if (f === "short") return neededCount >= 1 && neededCount <= 2;
+        if (f === "mega") return days.length >= 8;
+        return o.season === f;
+      });
+
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.bangalore;
+      const grid = document.getElementById("oppGrid");
+      grid.innerHTML = filtered.map(o => {
+        const days = eachDay(o.start, o.end);
+        const neededLeaves = days.filter(d => !d.startsWith("2028-") && !isWeekend(d) && !holMap[d]);
+        const holidaysIncluded = [];
+        days.forEach(d => {
+          if (holMap[d]) holMap[d].forEach(h => holidaysIncluded.push(`${h.name} (${formatShort(d)})`));
+        });
+
+        const allApplied = neededLeaves.length > 0
+          ? neededLeaves.every(d => leaveSet.has(d))
+          : days.every(d => isDayOff(d, holMap, leaveSet));
+
+        const totalDays = days.length;
+        const leaveCount = neededLeaves.length;
+        let roiLabel = leaveCount === 0 ? `0 Leaves → ${totalDays} Days` : `${leaveCount} Leave${leaveCount > 1 ? "s" : ""} → ${totalDays} Days`;
+        let badgeClass = leaveCount === 0 ? "zero" : (totalDays >= 8 ? "mega" : "");
+
+        return `
+          <article class="opp-card ${allApplied ? "applied" : ""}">
+            <div>
+              <div class="opp-header">
+                <div>
+                  <div class="opp-dates">${formatHuman(o.start)} — ${formatHuman(o.end)}</div>
+                  <h3 class="opp-title">${o.title}</h3>
+                </div>
+                <div class="opp-roi">
+                  <span class="roi-badge ${badgeClass}">${roiLabel}</span>
+                </div>
+              </div>
+              <p class="opp-meta">${o.pitch}</p>
+              <div class="leave-pills">
+                ${holidaysIncluded.map(h => `<span class="hol-pill">★ ${h}</span>`).join("")}
+                ${neededLeaves.length === 0
+                  ? `<span class="hol-pill" style="background:var(--green-soft); color:var(--green);">No Leave Required</span>`
+                  : neededLeaves.map(d => `<span class="leave-pill">Leave: ${formatHuman(d)}</span>`).join("")}
+              </div>
+              <div class="dest-box">
+                <strong>Recommended From ${profile.label.split(" ")[0]}</strong>
+                <div>${o.destinations.join(" · ")}</div>
+                <div class="dest-tags">${o.tags.map(t => `<span class="dest-tag">${t}</span>`).join("")}</div>
+              </div>
+            </div>
+            <div class="opp-footer">
+              <span style="font-size:12px; font-weight:600; color:${allApplied ? "var(--green)" : "var(--muted)"};">
+                ${allApplied ? (leaveCount === 0 ? "✓ Free on your calendar" : "✓ Applied to your calendar") : `Multiplier: ${leaveCount > 0 ? (totalDays/leaveCount).toFixed(1)+"x" : "Free!"}`}
+              </span>
+              ${leaveCount > 0 ? `
+                <button class="btn btn-sm ${allApplied ? "" : "btn-primary"}" onclick="toggleOpportunity('${o.id}')">
+                  ${allApplied ? "Remove Leaves" : "Apply to Plan"}
+                </button>
+              ` : `
+                <button class="btn btn-sm btn-soft" onclick="jumpToItinerary('${o.start}')">View in Itinerary</button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCalendar(holMap, leaveSet, trips) {
+      const tripDaySet = new Set();
+      trips.forEach(t => t.days.forEach(d => tripDaySet.add(d)));
+
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const grid = document.getElementById("calendarGrid");
+
+      let html = "";
+      for (let m = 0; m < 12; m++) {
+        const firstDay = new Date(Date.UTC(2027, m, 1));
+        const daysInMonth = new Date(Date.UTC(2027, m + 1, 0)).getUTCDate();
+        const startOffset = (firstDay.getUTCDay() + 6) % 7;
+
+        let monthLeaves = 0;
+        const monthHols = [];
+        let cells = "";
+        for (let i = 0; i < startOffset; i++) {
+          cells += `<div class="day-cell empty"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `2027-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const wknd = isWeekend(dateStr);
+          const hols = holMap[dateStr] || [];
+          const isLeave = leaveSet.has(dateStr) && !wknd && hols.length === 0;
+          const inTrip = tripDaySet.has(dateStr);
+
+          if (isLeave) monthLeaves++;
+          hols.forEach(h => monthHols.push(`${day}: ${h.name}`));
+
+          let cls = "day-cell";
+          if (isLeave) cls += " leave-day";
+          else if (hols.length > 0) cls += (hols.some(h => h.type === "gazetted") ? " holiday-gazetted" : " holiday-regional");
+          else if (wknd) cls += " weekend";
+          if (inTrip) cls += " in-trip";
+
+          const tipParts = [formatHuman(dateStr)];
+          if (hols.length > 0) tipParts.push(hols.map(h => h.name).join(" / "));
+          if (wknd) tipParts.push("Weekend");
+          if (isLeave) tipParts.push("Planned Leave (click to remove)");
+          else if (!wknd && hols.length === 0) tipParts.push("Working day (click to take leave)");
+
+          cells += `
+            <div class="${cls}"
+                 onclick="toggleDateLeave('${dateStr}')"
+                 onmouseenter="showTip(event, '${tipParts.join(" · ").replace(/'/g, "\\'")}')"
+                 onmouseleave="hideTip()">
+              ${day}
+              ${hols.length > 0 ? '<span class="day-dot"></span>' : ''}
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="month-card">
+            <div class="month-header">
+              <h3 class="month-title">${monthNames[m]} 2027</h3>
+              <span class="month-stats">${monthLeaves > 0 ? `${monthLeaves} leave${monthLeaves > 1 ? "s" : ""}` : "0 leaves"}</span>
+            </div>
+            <div class="weekdays">
+              <div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div>
+            </div>
+            <div class="days-grid">${cells}</div>
+            <div class="month-holidays-list">
+              ${monthHols.length > 0 ? monthHols.map(x => `<div>• ${x}</div>`).join("") : `<div style="opacity:0.55">No active public holidays</div>`}
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderItinerary(trips) {
+      const container = document.getElementById("itineraryList");
+      if (trips.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No 3+ Day Trips Planned Yet</h3>
+            <p>Click "Best Fit for Balance" or toggle dates on the 2027 calendar to build your trips.</p>
+          </div>
+        `;
+        document.getElementById("totalBudgetINR").textContent = "₹0";
+        return;
+      }
+
+      let totalBudget = 0;
+      container.innerHTML = trips.map((t, idx) => {
+        const meta = state.tripMeta[t.start] || {};
+        const suggestions = getSuggestionsForTrip(t.start, t.end);
+        const budgetVal = Number(meta.budget) || 0;
+        totalBudget += budgetVal;
+
+        return `
+          <div class="trip-row" id="trip-${t.start}">
+            <div class="trip-dates-col">
+              <div style="font-size:11px; font-weight:800; color:var(--terracotta); text-transform:uppercase;">Trip #${idx + 1} · ${t.totalDays} Days</div>
+              <h3>${formatShort(t.start)} – ${formatShort(t.end)}</h3>
+              <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+                ${formatHuman(t.start)} to ${formatHuman(t.end)}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <span class="tag" style="background:${t.leavesUsed.length === 0 ? "var(--green-soft)" : "var(--terracotta-soft)"}; color:${t.leavesUsed.length === 0 ? "var(--green)" : "var(--terracotta)"};">
+                  ${t.leavesUsed.length} Leave${t.leavesUsed.length === 1 ? "" : "s"}
+                </span>
+                ${t.holidaysInTrip.map(h => `<span class="tag tag-gazetted">${h}</span>`).join("")}
+              </div>
+              ${t.leavesUsed.length > 0 ? `<div style="font-size:11.5px; color:var(--muted); margin-top:6px;">Leaves: ${t.leavesUsed.map(formatShort).join(", ")}</div>` : ""}
+            </div>
+
+            <div>
+              <div class="trip-form-grid">
+                <div>
+                  <label class="field-label">Destination / Trip Name</label>
+                  <input class="text-input" type="text" placeholder="e.g., ${suggestions[0]}" value="${escapeHtml(meta.title || "")}" oninput="updateTripMeta('${t.start}', 'title', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Travel Mode</label>
+                  <select class="text-input" onchange="updateTripMeta('${t.start}', 'mode', this.value)">
+                    <option value="Flight" ${meta.mode === "Flight" ? "selected" : ""}>Flight</option>
+                    <option value="Road Trip" ${meta.mode === "Road Trip" ? "selected" : ""}>Road Trip</option>
+                    <option value="Train" ${meta.mode === "Train" ? "selected" : ""}>Train</option>
+                    <option value="Flight + Cab" ${meta.mode === "Flight + Cab" ? "selected" : ""}>Flight + Cab</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Est. Budget (₹)</label>
+                  <input class="text-input" type="number" min="0" step="1000" placeholder="25000" value="${meta.budget || ""}" oninput="updateTripMeta('${t.start}', 'budget', this.value)" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Notes &amp; Bookings</label>
+                <input class="text-input" type="text" placeholder="Hotel ideas, flight alerts, friends joining..." value="${escapeHtml(meta.notes || "")}" oninput="updateTripMeta('${t.start}', 'notes', this.value)" />
+              </div>
+              <div class="suggestion-chips">
+                <span style="font-size:11.5px; color:var(--muted); align-self:center;">Quick pick:</span>
+                ${suggestions.map(s => `<button class="sug-chip" onclick="pickSuggestion('${t.start}', '${s.replace(/'/g, "\\'")}')">+ ${s}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("totalBudgetINR").textContent = "₹" + totalBudget.toLocaleString("en-IN");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // Actions
+    function toggleHoliday(id) {
+      state.enabledHolidays[id] = !state.enabledHolidays[id];
+      renderAll();
+    }
+
+    function setHolidayGroup(mode) {
+      const allIds = [...BASE_HOLIDAYS.map(h => h.id), "holi"];
+      allIds.forEach(id => {
+        const h = BASE_HOLIDAYS.find(x => x.id === id);
+        if (mode === "all") state.enabledHolidays[id] = true;
+        else if (mode === "gazetted") state.enabledHolidays[id] = id === "holi" || (h && h.type === "gazetted");
+      });
+      renderAll();
+    }
+
+    function toggleHolidayDrawer() {
+      document.getElementById("holidayDrawer").classList.toggle("open");
+    }
+
+    function toggleDateLeave(dateStr) {
+      const holMap = getHolidayMap();
+      if (isWeekend(dateStr) || holMap[dateStr]) {
+        showToast("Already a weekend or active holiday!");
+        return;
+      }
+      const idx = state.leaves.indexOf(dateStr);
+      if (idx >= 0) {
+        state.leaves.splice(idx, 1);
+      } else {
+        state.leaves.push(dateStr);
+        state.leaves.sort();
+      }
+      renderAll();
+    }
+
+    function toggleOpportunity(oppId) {
+      const opp = getOpportunities(state.holiMode, state.city).find(o => o.id === oppId);
+      if (!opp) return;
+      const holMap = getHolidayMap();
+      const needed = eachDay(opp.start, opp.end).filter(d => !d.startsWith("2028-") && !isWeekend(d) && !holMap[d]);
+      const allPresent = needed.every(d => state.leaves.includes(d));
+
+      if (allPresent) {
+        state.leaves = state.leaves.filter(d => !needed.includes(d));
+        showToast(`Removed leaves for ${opp.title}`);
+      } else {
+        const set = new Set([...state.leaves, ...needed]);
+        state.leaves = [...set].sort();
+        if (!state.tripMeta[opp.start]) {
+          state.tripMeta[opp.start] = { title: opp.destinations[0], mode: "Flight", budget: "", notes: "" };
+        }
+        showToast(`Added ${needed.length} leave${needed.length > 1 ? "s" : ""} for ${opp.title}`);
+      }
+      renderAll();
+    }
+
+    function applyPreset(preset) {
+      const holMap = getHolidayMap();
+      let targetDates = [];
+      if (preset === "zero") {
+        targetDates = [];
+        showToast("Cleared all leaves — showing 0-leave long weekends only");
+      } else if (preset === "max") {
+        const holiWeek = state.holiMode === "2027-03-23"
+          ? ["2027-03-22", "2027-03-24", "2027-03-25"]
+          : ["2027-03-23", "2027-03-24", "2027-03-25"];
+        targetDates = [
+          "2027-01-25",
+          ...holiWeek,
+          "2027-04-16",
+          "2027-05-18", "2027-05-19", "2027-05-21",
+          "2027-08-26", "2027-08-27",
+          "2027-10-25", "2027-10-26", "2027-10-27", "2027-10-28"
+        ];
+        showToast("Applied Max Travel Preset");
+      }
+      state.leaves = targetDates.filter(d => !isWeekend(d) && !holMap[d]);
+      renderAll();
+    }
+
+    function updateTripMeta(startStr, field, value) {
+      if (!state.tripMeta[startStr]) state.tripMeta[startStr] = {};
+      state.tripMeta[startStr][field] = value;
+      saveState();
+      if (field === "budget") {
+        const trips = detectTrips();
+        const total = trips.reduce((s, t) => s + (Number((state.tripMeta[t.start] || {}).budget) || 0), 0);
+        document.getElementById("totalBudgetINR").textContent = "₹" + total.toLocaleString("en-IN");
+      }
+    }
+
+    function pickSuggestion(startStr, dest) {
+      if (!state.tripMeta[startStr]) state.tripMeta[startStr] = {};
+      state.tripMeta[startStr].title = dest;
+      renderAll();
+      showToast(`Set destination: ${dest}`);
+    }
+
+    function jumpToItinerary(startStr) {
+      switchTab("itinerary");
+      setTimeout(() => {
+        const el = document.getElementById(`trip-${startStr}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      saveState();
+    }
+
+    function showTip(e, text) {
+      const tip = document.getElementById("tooltip");
+      tip.textContent = text;
+      tip.style.display = "block";
+      tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 12) + "px";
+      tip.style.top = (e.clientY + 14) + "px";
+    }
+    function hideTip() {
+      document.getElementById("tooltip").style.display = "none";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function copyMarkdownPlan() {
+      const trips = detectTrips();
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.bangalore;
+      const lines = [`# My 2027 India Trip Plan (${profile.label})`, ""];
+      let totalLeaves = 0;
+      let totalDays = 0;
+      trips.forEach((t, i) => {
+        const meta = state.tripMeta[t.start] || {};
+        totalLeaves += t.leavesUsed.length;
+        totalDays += t.totalDays;
+        lines.push(`${i + 1}. **${meta.title || getSuggestionsForTrip(t.start, t.end)[0]}** (${formatShort(t.start)} – ${formatShort(t.end)} · ${t.totalDays} days, ${t.leavesUsed.length} leave${t.leavesUsed.length === 1 ? "" : "s"})`);
+        if (meta.notes) lines.push(`   - Notes: ${meta.notes}`);
+      });
+      lines.push("", `**Total:** ${totalDays} travel days using ${totalLeaves} / ${state.leaveBudget} annual leave days.`);
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Copied Markdown itinerary to clipboard!"));
+    }
+
+    function exportPlanJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `india-2027-trip-plan-${state.city}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported plan JSON");
+    }
+
+    // Event bindings
+    document.getElementById("cityProfile").addEventListener("change", e => {
+      applyCityHolidays(e.target.value);
+    });
+    document.getElementById("leaveBudgetInput").addEventListener("input", e => {
+      state.leaveBudget = Number(e.target.value) || 0;
+      renderAll();
+    });
+    document.getElementById("weekendMode").addEventListener("change", e => {
+      state.weekendMode = e.target.value;
+      renderAll();
+    });
+    document.getElementById("holiMode").addEventListener("change", e => {
+      state.holiMode = e.target.value;
+      renderAll();
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll(".pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        state.activeFilter = pill.dataset.filter;
+        document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p === pill));
+        renderAll();
+      });
+    });
+
+    // Boot
+    loadState();
+    document.getElementById("cityProfile").value = state.city || "bangalore";
+    document.getElementById("leaveBudgetInput").value = state.leaveBudget;
+    document.getElementById("weekendMode").value = state.weekendMode;
+    document.getElementById("holiMode").value = state.holiMode;
+    switchTab(state.activeTab || "opportunities");
+    renderAll();
+  </script>
+</body>
+</html>
